@@ -355,6 +355,16 @@
        dengan yang dipakai file pricelist prewedding, sehingga
        testimoni yang masuk lewat halaman ini otomatis tampil juga
        di pricelist, dan sebaliknya.
+       PENTING: jangan filter pakai ".eq('dipublikasikan', true)" di
+       server — kolom "dipublikasikan" itu HANYA mengikuti status
+       target "wedding" di rekap job (Kelola Publikasi), jadi kalau
+       dipakai di sini, ulasan yang dicentang "Wedding" jadi salah
+       muncul di halaman Testimoni ini, sementara ulasan yang
+       dicentang "Prewedding" saja malah tidak muncul. Semua ulasan
+       diambil dulu, baru disaring di sisi JavaScript dengan mengecek
+       apakah "prewedding" ada di publish_targets — sama persis
+       seperti halaman pricelist Prewedding, supaya kedua halaman
+       selalu menampilkan isi yang sama.
     ========================================================= */
     var ULASAN_SUPABASE_URL = 'https://gyleppavsgbtrlgbyztv.supabase.co';
     var ULASAN_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd5bGVwcGF2c2didHJsZ2J5enR2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3NjU0MDQsImV4cCI6MjEwMzM0MTQwNH0.0t7bMoTjgd-c48O37wo1QyGFsFnjrRiAkDzH8VMgw-Q';
@@ -396,6 +406,20 @@
       };
       return MAP[asal] || 'Prewedding';
     }
+    /* Ambil daftar publish_targets satu baris ulasan dengan aman, apapun bentuk datanya
+       dari Supabase (array asli, string JSON hasil serialisasi, atau baris lama yang cuma
+       punya kolom "dipublikasikan"). Sama persis dengan fungsi di pricelist Prewedding. */
+    function getPublishTargetsSafe(u){
+      var t = u.publish_targets;
+      if(Array.isArray(t)) return t;
+      if(typeof t === 'string'){
+        try{
+          var parsed = JSON.parse(t);
+          if(Array.isArray(parsed)) return parsed;
+        }catch(e){ /* bukan JSON valid, abaikan */ }
+      }
+      return u.dipublikasikan ? ['wedding'] : [];
+    }
     function renderTestimoniList(list){
       var wrap = document.getElementById('testimoniListWrap');
       if(!wrap) return;
@@ -427,7 +451,6 @@
       reviewSupabaseClient
         .from(ULASAN_TABLE)
         .select('*')
-        .eq('dipublikasikan', true)
         .order('created_at', { ascending:false })
         .then(function(res){
           if(res && res.error){
@@ -435,7 +458,11 @@
             if(wrap) wrap.innerHTML = '<div class="testimoni-empty">Testimoni belum bisa dimuat saat ini.</div>';
             return;
           }
-          renderTestimoniList(res.data || []);
+          var semua = res.data || [];
+          var untukPrewedding = semua.filter(function(u){
+            return getPublishTargetsSafe(u).indexOf('prewedding') !== -1;
+          });
+          renderTestimoniList(untukPrewedding);
         })
         .catch(function(err){
           console.error('Gagal memuat testimoni', err);
