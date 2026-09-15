@@ -20,6 +20,9 @@
     --muted:#8C7563;
     --line:rgba(124,42,56,0.22);
     --wa:#3C7A5E;
+    --gold:#C9994F;
+    --gold-deep:#A87A38;
+    --gold-soft:#E8CFA0;
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;overflow-x:hidden;}
@@ -35,6 +38,8 @@
     padding:64px 16px 90px;
   }
   .sheet{max-width:760px;margin:0 auto;position:relative;}
+  .sheet-wide{max-width:1000px;}
+  .frame-narrow{max-width:640px;margin-left:auto;margin-right:auto;}
 
   /* ---------- landing screen ---------- */
   #landingScreen{
@@ -172,6 +177,16 @@
     to{opacity:1;transform:none;filter:none;}
   }
 
+  /* ---------- reveal on scroll ---------- */
+  .reveal{
+    opacity:0;transform:translateY(26px);
+    transition:opacity 0.8s cubic-bezier(0.22,1,0.36,1), transform 0.8s cubic-bezier(0.22,1,0.36,1);
+  }
+  .reveal.is-visible{opacity:1;transform:translateY(0);}
+  @media(prefers-reduced-motion:reduce){
+    .reveal{opacity:1;transform:none;transition:none;}
+  }
+
   /* ---------- hero ---------- */
   .hero{
     position:relative;
@@ -183,6 +198,31 @@
       linear-gradient(135deg, #F8F0E4 0%, #F1E2CD 55%, #EAD6B9 100%);
     text-align:center;
   }
+  .hero-orb{
+    position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none;opacity:0.55;
+    animation:orbFloat 9s ease-in-out infinite;
+  }
+  .hero-orb-1{
+    width:220px;height:220px;top:-60px;left:-40px;
+    background:radial-gradient(circle, rgba(193,122,78,0.35), transparent 70%);
+    animation-delay:0s;
+  }
+  .hero-orb-2{
+    width:280px;height:280px;bottom:-100px;right:-60px;
+    background:radial-gradient(circle, rgba(124,42,56,0.28), transparent 70%);
+    animation-delay:-3s;
+  }
+  .hero-orb-3{
+    width:120px;height:120px;top:30%;right:6%;
+    background:radial-gradient(circle, rgba(201,153,79,0.35), transparent 70%);
+    animation-delay:-6s;
+  }
+  @keyframes orbFloat{
+    0%,100%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(14px,-18px) scale(1.06);}
+  }
+  @media(prefers-reduced-motion:reduce){ .hero-orb{animation:none;} }
+  @media(max-width:600px){ .hero-orb{display:none;} }
   .hero-inner{max-width:820px;margin:0 auto;position:relative;}
   .eyebrow-line{
     display:flex;align-items:center;justify-content:center;
@@ -303,69 +343,131 @@
   .rule .diamond{width:7px;height:7px;background:var(--terracotta);transform:rotate(45deg);}
 
   /* ---------- packages ---------- */
-  @media(max-width:680px){
-    .frame{padding-left:18px;padding-right:18px;}
-    .packages{
-      flex-direction:row;flex-wrap:nowrap;overflow-x:auto;overflow-y:visible;
-      scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
-      gap:14px;padding-top:18px;padding-bottom:14px;margin:-18px -18px 0;
-      padding-left:18px;padding-right:18px;scrollbar-width:none;
-    }
-    .packages::-webkit-scrollbar{display:none;}
-    .pkg{flex:0 0 87%;scroll-snap-align:center;}
+  .packages{
+    display:flex;flex-direction:column;
+    max-width:680px;margin:0 auto;padding:6px 4px 10px;
   }
-  .packages{display:flex;flex-direction:column;gap:24px;}
+  @media(max-width:600px){
+    .packages{padding:6px 2px 6px;}
+  }
+  .pkg-divider{
+    display:flex;align-items:center;gap:14px;
+    max-width:220px;margin:38px auto;
+  }
+  .pkg-divider .line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line) 20%,var(--line) 80%,transparent);}
+  .pkg-divider .diamond{width:6px;height:6px;background:var(--terracotta);transform:rotate(45deg);flex-shrink:0;}
   .pkg{
-    border:1px solid var(--line);
-    border-radius:4px;
-    background:linear-gradient(180deg, rgba(193,122,78,0.05), rgba(193,122,78,0) 45%);
-    padding:28px 26px 26px;
+    --pkg-accent:var(--terracotta);
+    position:relative;border-radius:26px;padding:1.5px;
+    opacity:0;transform:translateY(30px);
+    transition:opacity 0.7s cubic-bezier(0.22,1,0.36,1), transform 0.7s cubic-bezier(0.22,1,0.36,1),
+      box-shadow 0.35s ease;
+  }
+  .pkg.is-visible{opacity:1;transform:translateY(0);}
+  .packages .pkg:nth-child(1){transition-delay:0.04s;}
+  .packages .pkg:nth-child(3){transition-delay:0.12s;}
+  .packages .pkg:nth-child(5){transition-delay:0.2s;}
+  .pkg::before{
+    content:"";position:absolute;inset:0;border-radius:26px;
+    background:linear-gradient(155deg, var(--pkg-accent) 0%, rgba(193,122,78,0.15) 45%, var(--line) 100%);
+    -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;
+  }
+  .pkg-inner{
     position:relative;
-    transition:transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+    background:linear-gradient(165deg, rgba(193,122,78,0.07), var(--paper) 46%);
+    border-radius:24.5px;padding:40px 40px 34px;overflow:hidden;
   }
+  .pkg-watermark{
+    position:absolute;top:-18px;right:-14px;width:150px;height:150px;
+    color:var(--pkg-accent);opacity:0.07;pointer-events:none;transform:rotate(8deg);
+  }
+  .pkg-watermark svg{width:100%;height:100%;}
   .pkg:hover{
-    transform:translateY(-6px);
-    box-shadow:0 24px 40px -24px rgba(94,31,42,0.35);
-    border-color:var(--maroon);
+    transform:translateY(-8px);
+    box-shadow:0 40px 64px -28px rgba(94,31,42,0.38);
   }
-  .pkg.featured{
-    border-color:var(--maroon);
-    background:linear-gradient(180deg, rgba(124,42,56,0.08), rgba(124,42,56,0.01) 55%);
+  .pkg.is-visible:hover{transform:translateY(-8px);}
+  .pkg.featured{--pkg-accent:var(--gold);}
+  .pkg.featured .pkg-inner{
+    background:linear-gradient(165deg, rgba(201,153,79,0.16), var(--paper) 50%);
   }
+  .pkg.featured{animation:pkgGlow 3.4s ease-in-out infinite;}
+  .pkg.featured:hover{animation-play-state:paused;}
+  @keyframes pkgGlow{
+    0%,100%{box-shadow:0 24px 46px -26px rgba(201,153,79,0.4);}
+    50%{box-shadow:0 32px 58px -22px rgba(201,153,79,0.62);}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .pkg{opacity:1;transform:none;transition:none;}
+    .pkg.featured{animation:none;}
+  }
+  .pkg-icon{
+    width:54px;height:54px;border-radius:50%;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;color:#fff;
+    background:linear-gradient(140deg, var(--pkg-accent), var(--maroon-deep));
+    box-shadow:0 14px 24px -10px rgba(94,31,42,0.55);
+  }
+  .pkg-icon svg{width:24px;height:24px;}
   .badge{
-    position:absolute;top:-13px;right:24px;
-    background:var(--maroon);color:var(--cream);
-    font-family:'Fraunces',serif;font-style:italic;font-size:12px;
-    padding:5px 14px;border-radius:3px;
+    position:absolute;top:22px;right:-2px;z-index:3;
+    background:linear-gradient(120deg, var(--gold-soft), var(--gold-deep));color:#3E2410;
+    font-family:'Fraunces',serif;font-style:italic;font-weight:600;font-size:12px;
+    padding:7px 18px 7px 22px;border-radius:999px 0 0 999px;
+    box-shadow:0 12px 20px -8px rgba(168,122,56,0.55);
+    overflow:hidden;
   }
-  .pkg-top{
-    display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;
-    gap:6px 20px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:16px;
+  .badge::after{
+    content:"";position:absolute;top:0;left:-60%;width:35%;height:100%;
+    background:linear-gradient(120deg, transparent, rgba(255,255,255,0.85), transparent);
+    animation:badgeShine 2.8s ease-in-out infinite;
   }
-  .pkg-name{font-family:'Fraunces',serif;font-weight:500;font-size:24px;color:var(--maroon-deep);}
+  @keyframes badgeShine{0%{left:-60%;}100%{left:140%;}}
+  .pkg-head{
+    display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;
+    gap:16px 20px;border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:22px;
+  }
+  .pkg-head-left{display:flex;align-items:flex-start;gap:16px;min-width:0;}
+  .pkg-name{font-family:'Fraunces',serif;font-weight:500;font-size:26px;color:var(--maroon-deep);margin-top:6px;}
   .pkg-tag{
     display:block;font-family:'Fraunces',serif;font-style:italic;font-size:13px;
-    color:var(--muted);margin-top:4px;
+    color:var(--muted);margin-top:5px;
   }
-  .pkg-price{font-family:'Fraunces',serif;font-weight:600;font-size:22px;color:var(--terracotta);white-space:nowrap;}
-  .pkg-price sup{font-size:12px;color:var(--muted);font-weight:400;margin-right:2px;}
+  .pkg-price{
+    font-family:'Fraunces',serif;font-weight:600;font-size:30px;color:var(--terracotta);
+    white-space:nowrap;margin-top:6px;flex-shrink:0;
+  }
+  .pkg.featured .pkg-price{color:var(--gold-deep);}
+  .pkg-price sup{font-size:12.5px;color:var(--muted);font-weight:400;margin-right:2px;}
   ul.feat{
-    list-style:none;margin:0 0 22px;padding:0;
-    display:grid;grid-template-columns:1fr;gap:9px 24px;
+    list-style:none;margin:0 0 28px;padding:0;
+    display:grid;grid-template-columns:1fr 1fr;gap:11px 26px;
   }
-  @media(min-width:560px){ ul.feat{grid-template-columns:1fr 1fr;} }
+  @media(max-width:520px){ ul.feat{grid-template-columns:1fr;} }
   ul.feat li{font-size:14px;line-height:1.5;color:var(--ink);display:flex;gap:9px;align-items:flex-start;}
   ul.feat li::before{
-    content:"";width:5px;height:5px;border-radius:50%;background:var(--terracotta);
+    content:"";width:5px;height:5px;border-radius:50%;background:var(--pkg-accent);
     margin-top:7px;flex-shrink:0;
   }
+  .pkg-footer{display:flex;justify-content:flex-end;}
 
   .order-btn{
     display:inline-flex;align-items:center;justify-content:center;gap:9px;
-    width:100%;padding:13px 18px;background:var(--wa);color:#fff;text-decoration:none;
+    width:auto;padding:14px 32px;background:var(--wa);color:#fff;text-decoration:none;
     font-family:'Work Sans',sans-serif;font-weight:500;font-size:13.5px;letter-spacing:0.05em;
-    border-radius:3px;transition:background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    border-radius:999px;transition:background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    position:relative;overflow:hidden;
   }
+  @media(max-width:520px){
+    .pkg-footer{justify-content:stretch;}
+    .order-btn{width:100%;}
+  }
+  .order-btn::after{
+    content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;
+    background:linear-gradient(120deg, transparent, rgba(255,255,255,0.4), transparent);
+    transform:skewX(-18deg);transition:left 0.6s ease;
+  }
+  .order-btn:hover::after{left:130%;}
   .order-btn svg{width:15px;height:15px;flex-shrink:0;}
   .order-btn:hover{
     background:#2F6249;transform:translateY(-2px);
@@ -422,9 +524,16 @@
     display:inline-flex;align-items:center;gap:10px;margin-top:24px;
     background:var(--maroon);color:#fff;text-decoration:none;
     font-family:'Work Sans',sans-serif;font-weight:500;font-size:14px;letter-spacing:0.03em;
-    padding:14px 28px;border:none;border-radius:3px;cursor:pointer;
+    padding:14px 28px;border:none;border-radius:999px;cursor:pointer;
+    position:relative;overflow:hidden;
     transition:background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
   }
+  .cta-btn::after{
+    content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;
+    background:linear-gradient(120deg, transparent, rgba(255,255,255,0.35), transparent);
+    transform:skewX(-18deg);transition:left 0.6s ease;
+  }
+  .cta-btn:hover::after{left:130%;}
   .cta-btn svg{width:16px;height:16px;flex-shrink:0;}
   .cta-btn:hover{
     background:var(--maroon-deep);transform:translateY(-2px);
@@ -592,16 +701,21 @@
   }
   .form-field input:focus,.form-field select:focus,.form-field textarea:focus{outline:none;border-color:var(--maroon);}
   .form-field textarea{resize:vertical;min-height:64px;}
-  .star-rating{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 4px;}
+  .star-rating{display:flex;align-items:center;justify-content:center;gap:4px;margin:6px 0 4px;}
   .star-rating .star-btn{
-    background:none;border:none;padding:2px;cursor:pointer;font-size:34px;line-height:1;
-    color:#E4D4C6;transition:transform 0.15s ease, color 0.15s ease;
+    background:none;border:none;cursor:pointer;font-size:32px;line-height:1;
+    width:46px;height:46px;display:flex;align-items:center;justify-content:center;
+    border-radius:50%;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+    color:#E4D4C6;transition:transform 0.15s cubic-bezier(0.34,1.56,0.64,1), color 0.12s ease;
   }
-  .star-rating .star-btn:hover{transform:translateY(-2px) scale(1.08);}
+  .star-rating .star-btn:hover{transform:translateY(-2px) scale(1.1);}
+  .star-rating .star-btn:active{transform:scale(0.88);transition-duration:0.05s;}
   .star-rating .star-btn.on{color:var(--terracotta);}
+  .star-rating .star-btn.preview{color:var(--gold-soft);}
   .star-rating-label{
     text-align:center;font-family:'Work Sans',sans-serif;font-size:11.5px;
     letter-spacing:0.03em;color:var(--muted);margin:0 0 18px;min-height:14px;
+    transition:color 0.15s ease;
   }
   .form-submit{
     display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
@@ -715,6 +829,9 @@
   <div id="mainSite">
 
   <section class="hero">
+    <span class="hero-orb hero-orb-1" aria-hidden="true"></span>
+    <span class="hero-orb hero-orb-2" aria-hidden="true"></span>
+    <span class="hero-orb hero-orb-3" aria-hidden="true"></span>
     <div class="hero-inner">
       <p class="eyebrow-line">
         <span class="dot"></span>
@@ -735,26 +852,30 @@
   <div class="zigzag"></div>
 
   <div class="content-pad">
-  <div class="sheet">
+  <div class="sheet sheet-wide">
 
     <div class="tab-panels-wrap" id="tabPanelsWrap">
 
     <div class="tab-panel" id="tabPanel-pricelist">
 
-    <div class="intro-head" id="nav-pricelist">
+    <div class="intro-head reveal" id="nav-pricelist">
       <p class="eyebrow">Pilih Paket Anda</p>
       <h2>Daftar Harga Prewedding</h2>
       <p class="desc">Setiap paket sudah termasuk photographer, MUA, dan pengiriman seluruh file asli melalui drive.</p>
     </div>
 
-    <div class="frame">
-      <div class="packages">
+    <div class="packages">
 
         <div class="pkg">
-          <div class="pkg-top">
-            <div>
-              <div class="pkg-name">Reguler Package</div>
-              <span class="pkg-tag">Luxury Love Story: Unforgettable Elegance</span>
+          <div class="pkg-inner">
+          <div class="pkg-watermark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 21s-7.5-4.6-10-9.2C.3 8.4 2 4.8 5.6 4.3c2-.3 3.8.6 5 2.2 1.2-1.6 3-2.5 5-2.2 3.6.5 5.3 4.1 3.6 7.5C19.5 16.4 12 21 12 21z"/></svg></div>
+          <div class="pkg-head">
+            <div class="pkg-head-left">
+              <div class="pkg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7.5-4.6-10-9.2C.3 8.4 2 4.8 5.6 4.3c2-.3 3.8.6 5 2.2 1.2-1.6 3-2.5 5-2.2 3.6.5 5.3 4.1 3.6 7.5C19.5 16.4 12 21 12 21z"/></svg></div>
+              <div>
+                <div class="pkg-name">Reguler Package</div>
+                <span class="pkg-tag">Luxury Love Story: Unforgettable Elegance</span>
+              </div>
             </div>
             <div class="pkg-price"><sup>IDR</sup>1.200.000</div>
           </div>
@@ -767,17 +888,27 @@
             <li>Semua file asli dikirim via drive</li>
             <li>1 foto diprint ukuran 16 inch + bingkai</li>
           </ul>
+          <div class="pkg-footer">
           <a class="order-btn" href="#" onclick="openBookingWithPackage('Reguler Package'); return false;">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.9C21.96 6.45 17.5 2 12.04 2zm0 18.1a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.36c0-4.54 3.7-8.23 8.24-8.23 4.54 0 8.23 3.7 8.23 8.23 0 4.54-3.7 8.22-8.24 8.22zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.13-.17.24-.64.81-.78.97-.14.17-.29.19-.53.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.22-1.46-1.37-1.7-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.24.24-.4.08-.17.04-.31-.02-.43-.06-.12-.56-1.36-.77-1.86-.2-.49-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.24-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.16-.48-.28z"/></svg>
             Pesan Paket Ini
           </a>
+          </div>
+          </div>
         </div>
 
+        <div class="pkg-divider" aria-hidden="true"><div class="line"></div><div class="diamond"></div><div class="line"></div></div>
+
         <div class="pkg">
-          <div class="pkg-top">
-            <div>
-              <div class="pkg-name">Bulang Package</div>
-              <span class="pkg-tag">Luxury Love Story: Unforgettable Elegance</span>
+          <div class="pkg-inner">
+          <div class="pkg-watermark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M6 3h12l3 5-9 13L3 8l3-5z"/><path d="M3 8h18M9 3l3 5 3-5M12 8l-2 13M12 8l2 13"/></svg></div>
+          <div class="pkg-head">
+            <div class="pkg-head-left">
+              <div class="pkg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12l3 5-9 13L3 8l3-5z"/><path d="M3 8h18M9 3l3 5 3-5M12 8l-2 13M12 8l2 13"/></svg></div>
+              <div>
+                <div class="pkg-name">Bulang Package</div>
+                <span class="pkg-tag">Luxury Love Story: Unforgettable Elegance</span>
+              </div>
             </div>
             <div class="pkg-price"><sup>IDR</sup>1.500.000</div>
           </div>
@@ -790,18 +921,28 @@
             <li>Semua file asli dikirim via drive</li>
             <li>1 foto diprint ukuran 16 inch + bingkai</li>
           </ul>
+          <div class="pkg-footer">
           <a class="order-btn" href="#" onclick="openBookingWithPackage('Bulang Package'); return false;">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.9C21.96 6.45 17.5 2 12.04 2zm0 18.1a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.36c0-4.54 3.7-8.23 8.24-8.23 4.54 0 8.23 3.7 8.23 8.23 0 4.54-3.7 8.22-8.24 8.22zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.13-.17.24-.64.81-.78.97-.14.17-.29.19-.53.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.22-1.46-1.37-1.7-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.24.24-.4.08-.17.04-.31-.02-.43-.06-.12-.56-1.36-.77-1.86-.2-.49-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.24-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.16-.48-.28z"/></svg>
             Pesan Paket Ini
           </a>
+          </div>
+          </div>
         </div>
+
+        <div class="pkg-divider" aria-hidden="true"><div class="line"></div><div class="diamond"></div><div class="line"></div></div>
 
         <div class="pkg featured">
           <span class="badge">Paling Lengkap</span>
-          <div class="pkg-top">
-            <div>
-              <div class="pkg-name">Premium Package</div>
-              <span class="pkg-tag">Two Looks, One Timeless Story</span>
+          <div class="pkg-inner">
+          <div class="pkg-watermark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 8l4 3 5-7 5 7 4-3-2 11H5L3 8z"/></svg></div>
+          <div class="pkg-head">
+            <div class="pkg-head-left">
+              <div class="pkg-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8l4 3 5-7 5 7 4-3-2 11H5L3 8z"/><circle cx="12" cy="17" r="1.2" fill="currentColor" stroke="none"/></svg></div>
+              <div>
+                <div class="pkg-name">Premium Package</div>
+                <span class="pkg-tag">Two Looks, One Timeless Story</span>
+              </div>
             </div>
             <div class="pkg-price"><sup>IDR</sup>2.000.000</div>
           </div>
@@ -815,26 +956,28 @@
             <li>Semua file asli dikirim via drive</li>
             <li>1 foto diprint ukuran 16 inch + bingkai</li>
           </ul>
+          <div class="pkg-footer">
           <a class="order-btn" href="#" onclick="openBookingWithPackage('Premium Package'); return false;">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.9C21.96 6.45 17.5 2 12.04 2zm0 18.1a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.36c0-4.54 3.7-8.23 8.24-8.23 4.54 0 8.23 3.7 8.23 8.23 0 4.54-3.7 8.22-8.24 8.22zm4.52-6.16c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.13-.17.24-.64.81-.78.97-.14.17-.29.19-.53.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.22-1.46-1.37-1.7-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.24.24-.4.08-.17.04-.31-.02-.43-.06-.12-.56-1.36-.77-1.86-.2-.49-.4-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.24-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.57.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.55.1.47-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.15-1.18-.06-.1-.23-.16-.48-.28z"/></svg>
             Pesan Paket Ini
           </a>
+          </div>
+          </div>
         </div>
 
       </div>
-    </div>
 
     </div>
     <!-- /tabPanel-pricelist -->
 
     <div class="tab-panel" id="tabPanel-addon">
 
-      <div class="section-head" id="nav-addon">
+      <div class="section-head reveal" id="nav-addon">
         <h2>Tambahan</h2>
         <p class="section-sub">Add&#8209;On</p>
       </div>
 
-      <div class="frame">
+      <div class="frame frame-narrow reveal">
       <div class="addons">
         <div class="addon-row">
           <span class="addon-name">Foto 24 inch + bingkai</span>
@@ -864,12 +1007,12 @@
 
     <div class="tab-panel" id="tabPanel-terms">
 
-      <div class="section-head" id="nav-terms">
+      <div class="section-head reveal" id="nav-terms">
         <h2>Syarat &amp; Ketentuan</h2>
         <p class="section-sub">Term &amp; Conditions</p>
       </div>
 
-      <div class="frame">
+      <div class="frame frame-narrow reveal">
       <ol class="terms">
         <li class="term-block">
           <span class="term-num"></span>
@@ -938,7 +1081,7 @@
 
     <div class="rule"><div class="line"></div><div class="diamond"></div><div class="line"></div></div>
 
-    <div class="cta-section">
+    <div class="cta-section reveal">
       <p class="eyebrow">Siap Memesan?</p>
       <h2>Ajukan Booking Anda</h2>
       <p class="desc">Isi data pemesanan Anda dan kirim langsung ke WhatsApp kami untuk konfirmasi lebih lanjut.</p>
@@ -957,7 +1100,7 @@
 
     <div class="rule"><div class="line"></div><div class="diamond"></div><div class="line"></div></div>
 
-    <div class="intro-head" id="nav-ulasan">
+    <div class="intro-head reveal" id="nav-ulasan">
       <p class="eyebrow">Testimoni</p>
       <h2>Saran &amp; Penilaian</h2>
       <p class="desc">Sudah pernah menggunakan jasa kami? Bagikan pengalaman Anda &mdash; saran dan penilaian Anda sangat berarti untuk kami.</p>
@@ -2272,16 +2415,40 @@
 
     var selectedReviewRating = 0;
     var REVIEW_RATING_LABELS = {1:'Kurang Puas', 2:'Cukup', 3:'Baik', 4:'Sangat Baik', 5:'Istimewa!'};
+    var reviewStarBtns = document.querySelectorAll('#reviewStars .star-btn');
 
-    document.querySelectorAll('#reviewStars .star-btn').forEach(function(btn){
+    function previewReviewStars(count){
+      reviewStarBtns.forEach(function(btn){
+        btn.classList.toggle('preview', Number(btn.dataset.star) <= count);
+      });
+      var labelEl = document.getElementById('reviewStarsLabel');
+      if(labelEl && count){
+        labelEl.textContent = count + ' Bintang — ' + REVIEW_RATING_LABELS[count];
+      }else if(labelEl){
+        updateReviewStarsUI();
+      }
+    }
+
+    reviewStarBtns.forEach(function(btn){
+      var star = Number(btn.dataset.star);
       btn.addEventListener('click', function(){
-        selectedReviewRating = Number(btn.dataset.star);
+        selectedReviewRating = star;
         updateReviewStarsUI();
       });
+      btn.addEventListener('mouseenter', function(){ previewReviewStars(star); });
+      btn.addEventListener('touchstart', function(){ previewReviewStars(star); }, {passive:true});
     });
+    var reviewStarsWrap = document.getElementById('reviewStars');
+    if(reviewStarsWrap){
+      reviewStarsWrap.addEventListener('mouseleave', function(){
+        reviewStarBtns.forEach(function(btn){ btn.classList.remove('preview'); });
+        updateReviewStarsUI();
+      });
+    }
 
     function updateReviewStarsUI(){
-      document.querySelectorAll('#reviewStars .star-btn').forEach(function(btn){
+      reviewStarBtns.forEach(function(btn){
+        btn.classList.remove('preview');
         btn.classList.toggle('on', Number(btn.dataset.star) <= selectedReviewRating);
       });
       var labelEl = document.getElementById('reviewStarsLabel');
@@ -2365,6 +2532,26 @@
       document.getElementById('reviewFormWrap').style.display = 'block';
       document.getElementById('reviewSuccessWrap').style.display = 'none';
     }
+  </script>
+
+  <script>
+    (function(){
+      var targets = document.querySelectorAll('.reveal, .pkg');
+      if(!targets.length) return;
+      if(!('IntersectionObserver' in window)){
+        targets.forEach(function(el){ el.classList.add('is-visible'); });
+        return;
+      }
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          if(entry.isIntersecting){
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, {threshold:0.12, rootMargin:'0px 0px -40px 0px'});
+      targets.forEach(function(el){ io.observe(el); });
+    })();
   </script>
 
 </body>
